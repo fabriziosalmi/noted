@@ -34,9 +34,9 @@ function checkPath(value: unknown, what: string, isNote: boolean): string | null
   const kind = isNote ? 'file name' : 'folder name';
   if (!value || typeof value !== 'string' || !value.trim()) return `${what} must be a non-empty string`;
   if (isAbsolute(value)) return 'Absolute paths are not allowed';
-  if (value.includes('..')) return 'Path traversal is not allowed';
   if (value.length > MAX_PATH_CHARS) return `Path is too long (max ${MAX_PATH_CHARS} characters)`;
   const segments = value.split('/');
+  if (segments.some(segment => segment.startsWith('..'))) return 'Path traversal is not allowed';
   const folders = isNote ? segments.length - 1 : segments.length;
   if (folders > MAX_FOLDER_DEPTH) return `Folders can be nested at most ${MAX_FOLDER_DEPTH} levels deep`;
   for (let i = 0; i < segments.length; i++) {

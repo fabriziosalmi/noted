@@ -19,6 +19,10 @@ describe('checkNotePath', () => {
     for (const v of ['/etc/passwd.md', 'C:/x.md', 'C:\\x.md', '\\\\server\\share\\x.md', '\\x.md']) expect(checkNotePath(v), v).toBe('Absolute paths are not allowed');
   });
 
+  it('accepts ".." inside a name: only a segment starting with ".." can climb out', () => {
+    for (const v of ['Ideas... part 2.md', 'v1..v2 diff.md', 'a/Ideas... part 2.md', 'a/v1..v2 diff.md', 'a/Ideas... part 2/b.md']) expect(checkNotePath(v), v).toBeNull();
+  });
+
   it('refuses a path with any hidden segment: history, trash, Git and Obsidian files are never notes', () => {
     for (const v of ['.noted/trash/2026/x.md', '.git/info/x.md', '.obsidian/plugins/x.md', 'A/.hidden/x.md', 'A/B/.x.md', '.noted_history/x.md/1.md', '.md']) {
       expect(checkNotePath(v), v).toMatch(/Hidden names|empty/);
@@ -55,6 +59,9 @@ describe('checkFolderPath', () => {
     expect(checkFolderPath('')).toMatch(/non-empty/);
     expect(checkFolderPath('   ')).toMatch(/non-empty/);
     expect(checkFolderPath('a/../b')).toBe('Path traversal is not allowed');
+    expect(checkFolderPath('..')).toBe('Path traversal is not allowed');
+    expect(checkFolderPath('a/..b')).toBe('Path traversal is not allowed');
+    expect(checkFolderPath('Q1..Q2')).toBeNull();
     expect(checkFolderPath('/abs')).toBe('Absolute paths are not allowed');
     expect(checkFolderPath('.obsidian')).toMatch(/Hidden/);
     expect(checkFolderPath('a/.git')).toMatch(/Hidden/);
