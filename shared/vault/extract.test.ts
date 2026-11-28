@@ -57,6 +57,18 @@ describe('extractTags', () => {
   it('accepts accented letters', () => {
     expect(extractTags('#perché #città')).toEqual(['#perché', '#città']);
   });
+
+  it('accepts letters and digits of any language, like task tags do', () => {
+    expect(extractTags('<p>#año #straße #façade #über #работа #日本語2</p>')).toEqual([
+      '#año', '#straße', '#façade', '#über', '#работа', '#日本語2',
+    ]);
+  });
+
+  it('lowercases, dedupes and keeps one namespace across scripts', () => {
+    expect(extractTags('<p>#Año #AÑO #проект/Спринт #проект/спринт #проект/спринт/extra</p>')).toEqual([
+      '#año', '#проект/спринт',
+    ]);
+  });
 });
 
 describe('extractHeadings', () => {

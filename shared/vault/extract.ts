@@ -92,7 +92,7 @@ export function extractTags(content: string, format?: NoteFormat): string[] {
     .replace(/\[\[[^\]\n]*\]\]/g, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&#?\w+;/g, m => (m in ENTITIES ? ENTITIES[m] : ' '));
-  const matches = text.match(/#([a-zA-Z0-9_\-àèéìòùÀÈÉÌÒÙ]+(?:\/[a-zA-Z0-9_\-àèéìòùÀÈÉÌÒÙ]+)?)/g) ?? [];
+  const matches = text.match(/#([\p{L}\p{N}_\-]+(?:\/[\p{L}\p{N}_\-]+)?)/gu) ?? [];
   return [...new Set(matches.map(t => t.toLowerCase()))];
 }
 
