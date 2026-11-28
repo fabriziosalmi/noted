@@ -173,7 +173,7 @@ export function validateFolderName(name: unknown): asserts name is string {
   if (typeof name !== 'string' || !name.trim()) {
     throw new McpError(ErrorCode.InvalidParams, 'Folder name must be a non-empty string');
   }
-  if (name.includes('..') || name.includes('/') || name.includes('\\')) {
+  if (name.startsWith('..') || name.includes('/') || name.includes('\\')) {
     throw new McpError(ErrorCode.InvalidParams, 'Folder name must not contain "..", slashes, or backslashes');
   }
   // eslint-disable-next-line no-control-regex
