@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { parseWikilinks, linkTargets, extractTags, extractHeadings, extractFrontmatterKeys, linkPointsAt, decodeEntities } from './extract';
 import { frontmatterToHtmlComment } from '../markdown/frontmatter';
+import { extractTasks } from '../tasks/parse';
 
 describe('parseWikilinks', () => {
   it('reads plain, aliased and heading links', () => {
@@ -62,6 +63,12 @@ describe('extractTags', () => {
     expect(extractTags('<p>#año #straße #façade #über #работа #日本語2</p>')).toEqual([
       '#año', '#straße', '#façade', '#über', '#работа', '#日本語2',
     ]);
+  });
+
+  it('keeps a letter written with a combining accent, as task tags do', () => {
+    // "é" as "e" + U+0301, as text copied from a decomposed (NFD) source arrives
+    expect(extractTags('<p>#cafe\u0301 #nin\u0303o</p>')).toEqual(['#cafe\u0301', '#nin\u0303o']);
+    expect(extractTasks('- [ ] call #cafe\u0301')[0].tags).toEqual(['#cafe\u0301']);
   });
 
   it('lowercases, dedupes and keeps one namespace across scripts', () => {

@@ -24,7 +24,7 @@ const FENCE = /^[ \t]{0,3}(`{3,}|~{3,})/;
 const FRONTMATTER = /^---[ \t]*\r?\n(?:[\s\S]*?\r?\n)?---[ \t]*(?:\r?\n|$)/;
 const DUE_EMOJI = /\s*(?:📅|🗓️?)[ \t]*(\d{4}-\d{2}-\d{2})/;
 const DUE_FIELD = /\s*\[?\bdue::[ \t]*(\d{4}-\d{2}-\d{2})\]?/i;
-const TAG = /(?:^|\s)(#[\p{L}\p{N}_\-/]+)/gu;
+const TAG = /(?:^|\s)(#[\p{L}\p{M}\p{N}_\-/]+)/gu;
 
 /** Cheap test before parsing: can this note hold a task at all? */
 export const mayHaveTasks = (markdown: string): boolean => /\[[ xX]\]/.test(markdown);
