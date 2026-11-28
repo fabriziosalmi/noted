@@ -12,7 +12,7 @@ export function validateFileName(fileName: unknown): asserts fileName is string 
 /** One folder name, not a path (a new folder, or a folder renamed within its parent). */
 export function validateFolderName(name: unknown): asserts name is string {
   if (!name || typeof name !== 'string' || !name.trim()) throw new Error(tr('errFolderNameEmpty'));
-  if (name.includes('..') || name.includes('/') || name.includes('\\')) throw new Error(tr('errFolderNameInvalid'));
+  if (name.startsWith('..') || name.includes('/') || name.includes('\\')) throw new Error(tr('errFolderNameInvalid'));
   const problem = checkFolderPath(name);
   if (problem) throw new Error(problem);
 }

@@ -156,6 +156,16 @@ describe('validateFolderName', () => {
     expect(() => validateFolderName('Lavoro$')).toThrow('Invalid folder name');
   });
 
+  it('allows ".." inside a folder name (it climbs out only at the start), regression', () => {
+    expect(() => validateFolderName('Q1..Q2')).not.toThrow();
+    expect(() => validateFolderName('v1..v2')).not.toThrow();
+    expect(() => validateFolderName('Ideas... more')).not.toThrow();
+    // Still refused (same message) when it could climb out of the folder.
+    expect(() => validateFolderName('..')).toThrow('Invalid folder name');
+    expect(() => validateFolderName('..2024')).toThrow('Invalid folder name');
+    expect(() => validateFolderName('.. Q2')).toThrow('Invalid folder name');
+  });
+
   it('rejects what no filesystem keeps: a trailing dot or space (notes inside such a folder were never accepted), hidden names', () => {
     expect(() => validateFolderName('Folder & Co.')).toThrow('cannot end with a dot or space');
     expect(() => validateFolderName('Lavoro ')).toThrow('cannot end with a dot or space');
