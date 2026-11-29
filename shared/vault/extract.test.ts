@@ -76,6 +76,20 @@ describe('extractTags', () => {
       '#año', '#проект/спринт',
     ]);
   });
+
+  it('starts only at the beginning of the text or after whitespace, as task tags do', () => {
+    // A URL anchor is not a tag, in raw text or inside a markdown link.
+    expect(extractTags('https://example.com/guide#install')).toEqual([]);
+    expect(extractTags('[docs](https://example.com/guide#install)')).toEqual([]);
+    expect(extractTags('see https://example.com/guide#install')).toEqual([]);
+    // A hash glued to letters is not a tag either.
+    expect(extractTags('issue#42')).toEqual([]);
+    expect(extractTags('mid#fake')).toEqual([]);
+    // But a tag at the start or after whitespace still is, markup stripped as before.
+    expect(extractTags('#install')).toEqual(['#install']);
+    expect(extractTags('<p>#idea</p>')).toEqual(['#idea']);
+    expect(extractTags('issues #42 today')).toEqual(['#42']);
+  });
 });
 
 describe('extractHeadings', () => {

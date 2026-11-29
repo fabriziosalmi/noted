@@ -80,9 +80,11 @@ export function linkTargets(raw: string): string[] {
 }
 
 /**
- * #tags, lowercased and distinct. One optional namespace segment is allowed
- * (#project/aurora); a second slash is not part of the tag. HTML tags and
- * character references (`&#39;` is not the tag "#39") are ignored.
+ * #tags, lowercased and distinct. A tag starts at the beginning of the text or
+ * right after whitespace (as task tags do), so a URL anchor ("...guide#install")
+ * or a glued-on hash ("issue#42") is not one. One optional namespace segment is
+ * allowed (#project/aurora); a second slash is not part of the tag. HTML tags
+ * and character references (`&#39;` is not the tag "#39") are ignored.
  */
 export function extractTags(content: string, format?: NoteFormat): string[] {
   // A Markdown note's YAML frontmatter is data, not text ("# a comment" in it is not a tag).
@@ -92,7 +94,9 @@ export function extractTags(content: string, format?: NoteFormat): string[] {
     .replace(/\[\[[^\]\n]*\]\]/g, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&#?\w+;/g, m => (m in ENTITIES ? ENTITIES[m] : ' '));
-  const matches = text.match(/#([\p{L}\p{M}\p{N}_-]+(?:\/[\p{L}\p{M}\p{N}_-]+)?)/gu) ?? [];
+  // A capturing group per tag: with the g flag match() returns whole matches, so matchAll.
+  const TAG = /(?:^|\s)(#[\p{L}\p{M}\p{N}_-]+(?:\/[\p{L}\p{M}\p{N}_-]+)?)/gu;
+  const matches = [...text.matchAll(TAG)].map(m => m[1]);
   return [...new Set(matches.map(t => t.toLowerCase()))];
 }
 
