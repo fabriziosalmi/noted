@@ -456,6 +456,14 @@ describe('MCP validateFolderName', () => {
     expect(() => validateFolderName('a\\b')).toThrow('not contain ".."');
   });
 
+  it('still rejects a name starting with ".." but allows ".." inside a name', () => {
+    // Regression: "Q1..Q2" / "v1..v2" are legitimate folder names; only a leading ".." can climb out.
+    expect(() => validateFolderName('Q1..Q2')).not.toThrow();
+    expect(() => validateFolderName('v1..v2')).not.toThrow();
+    expect(() => validateFolderName('..Q2')).toThrow('not contain ".."');
+    expect(() => validateFolderName('..')).toThrow('not contain ".."');
+  });
+
   it('rejects invalid characters', () => {
     expect(() => validateFolderName('Lavoro;')).toThrow('invalid characters');
     expect(() => validateFolderName('Lavoro$')).toThrow('invalid characters');
