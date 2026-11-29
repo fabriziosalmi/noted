@@ -76,6 +76,44 @@ describe('extractTags', () => {
       '#año', '#проект/спринт',
     ]);
   });
+
+  it('starts only at the beginning of the text or after whitespace, as task tags do', () => {
+    // A URL anchor is not a tag, in raw text or inside a markdown link.
+    expect(extractTags('https://example.com/guide#install')).toEqual([]);
+    expect(extractTags('[docs](https://example.com/guide#install)')).toEqual([]);
+    expect(extractTags('see https://example.com/guide#install')).toEqual([]);
+    // A hash glued to letters is not a tag either.
+    expect(extractTags('issue#42')).toEqual([]);
+    expect(extractTags('mid#fake')).toEqual([]);
+    // But a tag at the start or after whitespace still is, markup stripped as before.
+    expect(extractTags('#install')).toEqual(['#install']);
+    expect(extractTags('<p>#idea</p>')).toEqual(['#idea']);
+    expect(extractTags('issues #42 today')).toEqual(['#42']);
+  });
+
+  it('does not search the code of a Markdown note: fenced blocks closed as CommonMark closes them', () => {
+    expect(extractTags('#before\n```c\n#include <stdio.h>\n```\n#after', 'markdown')).toEqual(['#before', '#after']);
+    expect(extractTags('~~~\nx #inside\n~~~\n#out', 'markdown')).toEqual(['#out']);
+    // A ``` line inside a ```` block does not close it; a fence of the other character does not either.
+    expect(extractTags('````md\n```\nx #inside\n````\n#out', 'markdown')).toEqual(['#out']);
+    expect(extractTags('```\n~~~\nx #inside\n```\n#out', 'markdown')).toEqual(['#out']);
+    // An unclosed fence runs to the end of the note.
+    expect(extractTags('#a\n```\nx #b', 'markdown')).toEqual(['#a']);
+  });
+
+  it('does not search inline code spans, closed by a run of the same length', () => {
+    expect(extractTags('Use `color: #fff` and #real', 'markdown')).toEqual(['#real']);
+    expect(extractTags('Use ``a ` #x`` and #y', 'markdown')).toEqual(['#y']);
+    expect(extractTags('`` a ` b #x `` and #y', 'markdown')).toEqual(['#y']);
+    // An unclosed backtick is text, and a span glued to a word does not start a tag after it.
+    expect(extractTags('a ` b #c', 'markdown')).toEqual(['#c']);
+    expect(extractTags('a`x`#b and #tag`code`', 'markdown')).toEqual(['#tag']);
+  });
+
+  it('treats a note without a format that does not look like HTML as Markdown, and leaves HTML notes as they are', () => {
+    expect(extractTags('a\n```\nx #inside\n```\nsee `a #code` and #y')).toEqual(['#y']);
+    expect(extractTags('<p>#idea and <code>x</code> #next</p>')).toEqual(['#idea', '#next']);
+  });
 });
 
 describe('extractHeadings', () => {
