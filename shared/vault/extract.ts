@@ -79,18 +79,65 @@ export function linkTargets(raw: string): string[] {
   return [...new Set(parseWikilinks(raw).map(l => l.target))];
 }
 
+const FENCE = /^[ \t]{0,3}(`{3,}|~{3,})/;
+
+/** A line with its inline code spans (`a`, ``a ` b``) blanked: a backtick run is closed only by a run of the same length. */
+function withoutCodeSpans(line: string): string {
+  let out = '';
+  let at = 0;
+  for (let i = 0; i < line.length;) {
+    if (line[i] !== '`') { i++; continue; }
+    let run = 1;
+    while (line[i + run] === '`') run++;
+    let close = -1;
+    for (let j = i + run; j < line.length;) {
+      if (line[j] !== '`') { j++; continue; }
+      let other = 1;
+      while (line[j + other] === '`') other++;
+      if (other === run) { close = j; break; }
+      j += other;
+    }
+    if (close === -1) { i += run; continue; } // an unclosed run is literal text
+    // Not a space: a span glued to a word (a`x`#b) must not give the "#b" after it a start of its own.
+    out += `${line.slice(at, i)}\u0000`;
+    i = at = close + run;
+  }
+  return out + line.slice(at);
+}
+
+/**
+ * Markdown text with its code removed: the lines of a fenced block (closed as shared/tasks/parse.ts closes one: the same
+ * character, at least as long, nothing but spaces after it) become empty, and each inline code span becomes one NUL.
+ */
+function withoutMarkdownCode(markdown: string): string {
+  let fence: { char: string; length: number } | null = null;
+  return markdown.split('\n').map(line => {
+    const fenced = FENCE.exec(line);
+    if (fenced) {
+      const char = fenced[1][0];
+      const length = fenced[1].length;
+      if (fence === null) fence = { char, length };
+      else if (char === fence.char && length >= fence.length && /^[ \t]*\r?$/.test(line.slice(fenced[0].length))) fence = null;
+      return '';
+    }
+    return fence === null ? withoutCodeSpans(line) : '';
+  }).join('\n');
+}
+
 /**
  * #tags, lowercased and distinct. A tag starts at the beginning of the text or
  * right after whitespace (as task tags do), so a URL anchor ("...guide#install")
  * or a glued-on hash ("issue#42") is not one. One optional namespace segment is
  * allowed (#project/aurora); a second slash is not part of the tag. HTML tags
- * and character references (`&#39;` is not the tag "#39") are ignored.
+ * and character references (`&#39;` is not the tag "#39") are ignored. In a Markdown note, code is not searched:
+ * `#include` in a fenced block or `#fff` in an inline code span is not a tag.
  */
 export function extractTags(content: string, format?: NoteFormat): string[] {
   // A Markdown note's YAML frontmatter is data, not text ("# a comment" in it is not a tag).
   const body = format === 'markdown' ? extractMarkdownFrontmatter(content).body : content;
+  const searched = looksLikeHtml(content, format) ? body : withoutMarkdownCode(body);
   // A link's "#Heading" anchor ([[Note#Setup]]) is not a tag, so links are dropped first.
-  const text = body
+  const text = searched
     .replace(/\[\[[^\]\n]*\]\]/g, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&#?\w+;/g, m => (m in ENTITIES ? ENTITIES[m] : ' '));
