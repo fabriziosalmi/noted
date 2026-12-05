@@ -8,8 +8,12 @@ import { test, expect, SEED_NOTES } from './fixtures';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const md5 = (b: Buffer) => crypto.createHash('md5').update(b).digest('hex');
 
+// The system identifier Evernote writes in every export; it is a name, never fetched.
+// slopless-disable-next-line VBC-034 -- Evernote's DTD identifier is http, and the import must accept it as written
+const ENEX_DTD = 'http://xml.evernote.com/pub/evernote-export4.dtd';
+
 const ENEX = `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE en-export SYSTEM "http://xml.evernote.com/pub/evernote-export4.dtd">
+<!DOCTYPE en-export SYSTEM "${ENEX_DTD}">
 <en-export export-date="20201001T000000Z" application="Evernote" version="10.0">
 <note><title>Trip plan</title><content><![CDATA[<?xml version="1.0" encoding="UTF-8"?><en-note><div>Book the <b>train</b></div><div><en-todo checked="true"/>passports</div><div><en-todo/>hotel</div><div><en-media hash="${md5(PNG)}" type="image/png"/></div></en-note>]]></content><created>20190314T101530Z</created><tag>travel</tag><note-attributes><source-url>https://example.test/trip</source-url></note-attributes><resource><data encoding="base64">${PNG.toString('base64')}</data><mime>image/png</mime><resource-attributes><file-name>map.png</file-name></resource-attributes></resource></note>
 <note><title>Vault code</title><content><![CDATA[<en-note><div>The code is <en-crypt hint="pet" cipher="RC2" length="128">SECRETBYTES</en-crypt></div></en-note>]]></content></note>

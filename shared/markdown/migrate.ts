@@ -80,6 +80,7 @@ function wordsOf(doc: PMNode, env: Pick<DomEnv, 'document'>): string {
     if (node.isText) out += node.text;
     else if (node.type.name === 'rawBlock' || node.type.name === 'rawInline') {
       const holder = env.document.createElement('div');
+      // slopless-disable-next-line VBC-070 -- env.document is jsdom without runScripts or resources in production, so nothing in the raw HTML runs or loads; only textContent is read
       holder.innerHTML = String(node.attrs.raw);
       out += holder.textContent ?? '';
     }
@@ -96,6 +97,7 @@ function wordsOfHtml(holder: HTMLElement, env: Pick<DomEnv, 'document'>): string
   const copy = holder.cloneNode(true) as HTMLElement;
   for (const el of copy.querySelectorAll('[data-raw-block], [data-raw-inline]')) {
     const probe = env.document.createElement('div');
+    // slopless-disable-next-line VBC-070 -- env.document is jsdom without runScripts or resources in production, so nothing in the raw HTML runs or loads; only textContent is read
     probe.innerHTML = el.textContent ?? '';
     el.textContent = probe.textContent ?? '';
   }
