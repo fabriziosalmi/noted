@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, settingsButton } from './fixtures';
 
 // Remote access (#83): the app starts the MCP server on Streamable HTTP (/mcp) with its token, and serves the older /sse only on request.
 const PORT = 38917;
@@ -32,7 +32,7 @@ test('remote access: Streamable HTTP at /mcp with the token; /sse only when the 
 
   // The older endpoint is not there until it is asked for in Settings
   expect((await fetch(url('/sse'), { headers: { 'X-MCP-Token': token } })).status).toBe(404);
-  await win.getByRole('button', { name: 'Settings' }).click();
+  await settingsButton(win).click();
   await win.getByRole('tab', { name: 'MCP' }).click();
   await expect(win.getByText(`http://localhost:${PORT}/mcp`)).toBeVisible();
   await win.getByRole('switch', { name: 'Also serve the older SSE endpoint' }).click();

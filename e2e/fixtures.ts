@@ -129,4 +129,14 @@ export const test = base.extend<{ noted: Launched }>({
   },
 });
 
+/**
+ * The sidebar's Settings button. Until the vault has loaded, notesCount is 0 and
+ * the welcome screen shows a second button with the same text (the AI hint in
+ * NoteEditor), so getByRole('button', { name }) alone can match two elements and
+ * fail in strict mode. Only the sidebar button carries the name as its aria-label;
+ * the Settings dialog's tablist does too, but it is not a button.
+ */
+export const settingsButton = (win: Page, name = 'Settings') =>
+  win.getByRole('button', { name, exact: true }).and(win.getByLabel(name, { exact: true }));
+
 export { expect } from '@playwright/test';

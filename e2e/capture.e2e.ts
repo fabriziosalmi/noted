@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { test, expect, SEED_NOTES } from './fixtures';
+import { test, expect, SEED_NOTES, settingsButton } from './fixtures';
 
 // Quick capture with a target (#94), through the real IPC the capture window calls: a line goes to today's daily note or the Inbox, in
 // the vault's own format, and a note that is open in the editor takes the new line instead of keeping a stale copy.
@@ -95,7 +95,7 @@ test('quick capture window: says everything in the language of the app', async (
   fs.writeFileSync(path.join(noted.vault, 'Anchor.md'), '# Anchor\n\nhello\n');
   const { win, app } = await noted.relaunch();
   await expect(win.getByText('Anchor', { exact: true }).first()).toBeVisible({ timeout: 15_000 });
-  await win.getByRole('button', { name: 'Settings' }).click();
+  await settingsButton(win).click();
   await win.getByRole('tab', { name: 'Appearance' }).click();
   await win.getByRole('combobox', { name: 'Language' }).selectOption('it');
   await expect.poll(() => app.evaluate(({ Menu }) => Menu.getApplicationMenu()!.items.some(t => t.submenu?.items.some(i => i.label === 'Cattura rapida'))), { timeout: 15_000 }).toBe(true);

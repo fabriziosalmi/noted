@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { test, expect } from './fixtures';
+import { test, expect, settingsButton } from './fixtures';
 
 // Images live as files under attachments/ (content-hash names) and notes keep a
 // relative path: pasted images, the one-shot migration of old embedded images,
@@ -71,7 +71,7 @@ test.describe('image attachments', () => {
     const before = `<h1>Gamma ideas</h1><p>look <img src="data:image/png;base64,${PNG_B64}"></p>`;
     fs.writeFileSync(path.join(vault, 'Gamma ideas.md'), before);
 
-    await win.getByRole('button', { name: 'Settings' }).click();
+    await settingsButton(win).click();
     await win.getByRole('tab', { name: 'Editor' }).click();
     await win.getByRole('button', { name: /Move embedded images out of notes/ }).click();
 

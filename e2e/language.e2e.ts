@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, settingsButton } from './fixtures';
 
 // Languages other than English are separate chunks, fetched over app:// under the
 // production CSP the first time they are needed.
@@ -6,7 +6,7 @@ test.describe('interface language', () => {
   test('switching language loads it on demand, and the choice survives a restart', async ({ noted }) => {
     const { win } = noted;
 
-    await win.getByRole('button', { name: 'Settings' }).click();
+    await settingsButton(win).click();
     await win.getByRole('tab', { name: 'Appearance' }).click();
     const select = win.getByRole('combobox', { name: 'Language' });
     await select.selectOption('it');
@@ -18,7 +18,7 @@ test.describe('interface language', () => {
     // Quit and relaunch on the same profile: still Italian.
     await win.keyboard.press('Escape');
     const again = await noted.relaunch();
-    await expect(again.win.getByRole('button', { name: 'Impostazioni' })).toBeVisible({ timeout: 15_000 });
+    await expect(settingsButton(again.win, 'Impostazioni')).toBeVisible({ timeout: 15_000 });
     await expect(again.win.getByRole('button', { name: 'Settings' })).toHaveCount(0);
   });
 
@@ -33,7 +33,7 @@ test.describe('interface language', () => {
     expect(english.file).toBe('File');
     expect(english.items.slice(0, 5)).toEqual(['New Note', 'Daily Note', 'Note from a web page or text…', 'Quick Capture', 'Print…']); // Windows and Linux add the OS's own Quit after these
 
-    await win.getByRole('button', { name: 'Settings' }).click();
+    await settingsButton(win).click();
     await win.getByRole('tab', { name: 'Appearance' }).click();
     await win.getByRole('combobox', { name: 'Language' }).selectOption('it');
     await expect.poll(() => menuLabels(app).then(m => m.items.slice(0, 4)), { timeout: 15_000 }).toEqual(['Nuova nota', 'Nota del giorno', 'Nota da una pagina web o da un testo…', 'Cattura rapida']);
@@ -45,7 +45,7 @@ test.describe('interface language', () => {
 
   test('a refusal from the main process is in the language of the app', async ({ noted }) => {
     const { win } = noted;
-    await win.getByRole('button', { name: 'Settings' }).click();
+    await settingsButton(win).click();
     await win.getByRole('tab', { name: 'Appearance' }).click();
     await win.getByRole('combobox', { name: 'Language' }).selectOption('it');
     await expect(win.getByRole('combobox', { name: 'Lingua' })).toBeVisible({ timeout: 15_000 });
