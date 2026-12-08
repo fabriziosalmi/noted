@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { test, expect, SEED_NOTES } from './fixtures';
+import { test, expect, SEED_NOTES, settingsButton } from './fixtures';
 
 // An Evernote export (.enex) into a Markdown vault (#91), through the real Settings → Import button and the real importer; only the file
 // picker is answered for the user. Notes land under Evernote/<notebook>, properties and an image are kept, and the report says what did not.
@@ -30,7 +30,7 @@ test('evernote import: notes, properties, image and a report, from Settings → 
   await expect(win.getByText('Anchor', { exact: true }).first()).toBeVisible({ timeout: 15_000 });
   await app.evaluate(({ dialog }, f) => { dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [f] })) as unknown as typeof dialog.showOpenDialog; }, file);
 
-  await win.getByRole('button', { name: 'Settings' }).click();
+  await settingsButton(win).click();
   await win.getByRole('tab', { name: 'Import' }).click();
   await win.getByRole('button', { name: 'Import from Evernote' }).click();
   await expect(win.getByText(/Successfully imported 2 notes/)).toBeVisible({ timeout: 30_000 });

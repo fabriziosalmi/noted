@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { test, expect } from './fixtures';
+import { test, expect, settingsButton } from './fixtures';
 
 // Settings → MCP → Agent access (#86): a policy edited in the app is the file the MCP server enforces.
 const policyFile = (vault: string) => path.join(vault, '.noted', 'mcp-policy.yaml');
 
 test('agent access: rules are written to the policy file, an invalid file is shown and can be reset', async ({ noted }) => {
   const { win, vault } = noted;
-  await win.getByRole('button', { name: 'Settings' }).click();
+  await settingsButton(win).click();
   await win.getByRole('tab', { name: 'MCP' }).click();
   const panel = win.getByTestId('agent-access');
   await expect(panel.getByLabel('Everywhere else')).toHaveValue('read-write', { timeout: 15_000 });

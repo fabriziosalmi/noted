@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import type { AddressInfo } from 'node:net';
-import { test, expect, SEED_NOTES } from './fixtures';
+import { test, expect, SEED_NOTES, settingsButton } from './fixtures';
 
 // The provider list (Settings → AI Assistant): services and local servers are named in the list, choosing one fills in its address, a
 // server on this machine is asked for its models at once (with the key it was given), and no model name is written into the app.
@@ -25,7 +25,7 @@ test('providers: presets fill the address, a local server lists its models by it
   try {
     const { win } = await noted.relaunch();
     await expect(win.getByText('Anchor', { exact: true }).first()).toBeVisible({ timeout: 15_000 });
-    await win.getByRole('button', { name: 'Settings' }).click();
+    await settingsButton(win).click();
     await win.getByRole('tab', { name: 'AI', exact: true }).click();
     const provider = win.getByRole('combobox', { name: 'LLM Provider' });
 

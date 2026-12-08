@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { test, expect } from './fixtures';
+import { test, expect, settingsButton } from './fixtures';
 
 // The Settings screen for converting a vault between HTML and Markdown (ADR 0001), on the real app: the
 // report comes first and changes nothing, the user confirms, the notes are rewritten, and the way back works.
@@ -15,7 +15,7 @@ test.describe('Settings: note format', () => {
     fs.writeFileSync(path.join(vault, 'Hub.md'), hub);
     const seeded = noted.readVault();
 
-    await win.getByRole('button', { name: 'Settings' }).click();
+    await settingsButton(win).click();
     await win.getByRole('tab', { name: 'Editor' }).click();
     await expect(win.getByTestId('note-format-current')).toContainText('HTML');
     await win.getByRole('button', { name: 'Convert to Markdown…' }).click();
@@ -61,7 +61,7 @@ test.describe('Settings: note format', () => {
     await win.keyboard.type(' just-typed');
 
     // straight to Settings, inside the autosave delay
-    await win.getByRole('button', { name: 'Settings' }).click();
+    await settingsButton(win).click();
     await win.getByRole('tab', { name: 'Editor' }).click();
     await win.getByRole('button', { name: 'Convert to Markdown…' }).click();
     await win.getByRole('dialog').last().getByRole('button', { name: 'Convert', exact: true }).click();
