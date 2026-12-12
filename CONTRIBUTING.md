@@ -87,7 +87,8 @@ Maintainers cut releases; you do not need to touch versions in a PR. For
 reference, the flow is:
 
 1. Merge to `main` with CI green.
-2. Bump the version (`chore: release X.Y.Z`) and update the changelog.
+2. Update the changelog, then bump the version (`chore: release X.Y.Z`) with
+   `npm version X.Y.Z --no-git-tag-version`, which moves `CITATION.cff` too.
 3. Push a `vX.Y.Z` tag. This triggers the [build workflow](.github/workflows/release.yml),
    which packages the Windows and Linux installers into a **draft** release.
 4. The maintainer builds, signs, and notarizes the macOS DMGs locally

@@ -30,6 +30,7 @@
     "lint": "eslint . --cache",
     "lint:ci": "eslint .",
     "preview": "vite preview",
+    "version": "node scripts/sync-citation.mjs && git add CITATION.cff",
     "test": "vitest run",
     "test:ci": "vitest run --reporter=verbose",
     "test:coverage": "vitest run --coverage",
