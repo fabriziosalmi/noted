@@ -6,6 +6,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Security
+
+- **No shipped dependency carries a high advisory.** DOCX export's HTML parser now resolves `htmlparser2` 12 with `domutils` 4.1.2 (was `htmlparser2` 3.10.1 with `domutils` 1.7.0, GHSA-42h4-gpjh-8xhf and three medium advisories on deeply nested documents), through an npm override under `html-to-vdom`; the exported `document.xml` is byte-identical on a reference note. `parse5` moves from 8.0.1 to 8.1.1 (GHSA-wp8c-jm64-5g84).
+
 ## [1.10.0] - 2026-11-24
 
 ### Added
